@@ -1,0 +1,115 @@
+name: README Update
+description: >-
+  Create missing README files from the repository itself, and keep versions,
+  badges and package names in them current
+author: hayat01sh1da
+branding:
+  icon: feather
+  color: blue
+
+inputs:
+  template:
+    description: "Path of a template for the README at the root (default: the built-in format)"
+    required: false
+    default: ''
+  directory-template:
+    description: "Path of a template for the READMEs of the language directories (default: the built-in format)"
+    required: false
+    default: ''
+  root-only:
+    description: Leave the READMEs of the language directories alone
+    required: false
+    default: 'false'
+  check:
+    description: Change nothing; fail when a README is missing or out of date
+    required: false
+    default: 'false'
+  pull-request:
+    description: Open or update a pull request with the changes; otherwise they stay in the working tree
+    required: false
+    default: 'false'
+  token:
+    description: >-
+      Token used to open the pull request. The default GITHUB_TOKEN works when
+      the job grants `contents: write` and `pull-requests: write`.
+    required: false
+    default: ${{ github.token }}
+  branch:
+    description: "pull-request only: branch to push"
+    required: false
+    default: docs/update-readme
+  title-prefix:
+    description: "pull-request only: text put before the title and the commit message, e.g. '[Daily] '"
+    required: false
+    default: ''
+  reviewers:
+    description: "pull-request only: comma-separated GitHub usernames to request a review from"
+    required: false
+    default: ''
+  assignees:
+    description: "pull-request only: comma-separated GitHub usernames to assign"
+    required: false
+    default: ''
+
+outputs:
+  changed:
+    description: "'true' when a README was missing or out of date"
+    value: ${{ steps.update.outputs.changed }}
+  placeholders:
+    description: Number of placeholders left for a person to fill in
+    value: ${{ steps.update.outputs.placeholders }}
+  pull-request-number:
+    description: Number of the pull request, empty when none was opened or updated
+    value: ${{ steps.pull-request.outputs.pull-request-number }}
+  pull-request-url:
+    description: URL of the pull request, empty when none was opened or updated
+    value: ${{ steps.pull-request.outputs.pull-request-url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Update the READMEs
+      id: update
+      shell: bash
+      env:
+        # Pinned so existing action tags keep their behaviour; bumped per action release.
+        SPREEN_README_VERSION: 0.1.0
+        README_TEMPLATE: ${{ inputs.template }}
+        README_DIRECTORY_TEMPLATE: ${{ inputs.directory-template }}
+        README_ROOT_ONLY: ${{ inputs.root-only }}
+        README_CHECK: ${{ inputs.check }}
+      run: |
+        set -euo pipefail
+        args=()
+        if [ -n "$README_TEMPLATE" ]; then args+=("--template=${README_TEMPLATE}"); fi
+        if [ -n "$README_DIRECTORY_TEMPLATE" ]; then args+=("--directory-template=${README_DIRECTORY_TEMPLATE}"); fi
+        if [ "$README_ROOT_ONLY" = 'true' ]; then args+=(--root-only); fi
+        if [ "$README_CHECK" = 'true' ]; then args+=(--check); fi
+        workspace="$(mktemp -d "${RUNNER_TEMP}/readme-XXXXXX")"
+        echo "workspace=${workspace}" >> "$GITHUB_OUTPUT"
+        pipx run --spec "spreen-readme==${SPREEN_README_VERSION}" readme-update "${args[@]}" | tee "${workspace}/report.txt"
+        {
+          printf '## 1. Overview\n\n'
+          printf 'The READMEs were compared with the repository they describe.  \n'
+          printf 'Only versions, package file names, badges and placeholders change in an existing README.  \n\n'
+          printf '## 2. Changes\n\n'
+          sed 's/^/- /' "${workspace}/report.txt"
+        } > "${workspace}/pr_body.md"
+
+    # Also runs without changes: it then closes a pull request that is no longer needed.
+    - name: Open the Pull Request
+      id: pull-request
+      if: ${{ inputs.pull-request == 'true' && inputs.check != 'true' }}
+      uses: peter-evans/create-pull-request@v8
+      with:
+        token: ${{ inputs.token }}
+        sign-commits: true
+        add-paths: |
+          *.md
+        branch: ${{ inputs.branch }}
+        delete-branch: true
+        commit-message: ${{ inputs.title-prefix }}Update README
+        title: ${{ inputs.title-prefix }}Update README
+        body-path: ${{ steps.update.outputs.workspace }}/pr_body.md
+        reviewers: ${{ inputs.reviewers }}
+        assignees: ${{ inputs.assignees }}

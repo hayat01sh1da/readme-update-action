@@ -1,0 +1,62 @@
+name: CI - Action
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - action.yml
+      - .github/workflows/ci--action.yml
+  pull_request:
+    paths:
+      - action.yml
+      - .github/workflows/ci--action.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Runs the action on a small repository, without opening a pull request.
+  dry-run:
+    timeout-minutes: 5
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create a repository
+        run: |
+          set -euo pipefail
+          git init --quiet --initial-branch master .
+          echo '/.action/' >> .git/info/exclude
+          mkdir PyPI
+          echo 3.15.3 > .python-version
+          echo 'pytest==9.2.0' > PyPI/requirements.txt
+          printf '## 1. Environment\n\n- Python 3.10.0\n- Docker 29\n' > PyPI/README.md
+          git add .
+          git -c user.name=ci -c user.email=ci@example.com commit --quiet --message 'Start'
+      - uses: actions/checkout@v7
+        with:
+          path: .action
+      - id: check
+        continue-on-error: true
+        uses: ./.action
+        with:
+          check: 'true'
+      - id: update
+        uses: ./.action
+      - id: again
+        uses: ./.action
+      - name: Check the READMEs
+        env:
+          CHECK: ${{ steps.check.outcome }}
+          CHANGED: ${{ steps.update.outputs.changed }}
+          PLACEHOLDERS: ${{ steps.update.outputs.placeholders }}
+          AGAIN: ${{ steps.again.outputs.changed }}
+        run: |
+          set -euxo pipefail
+          cat README.md PyPI/README.md
+          test "$CHECK" = 'failure'
+          test "$CHANGED" = 'true'
+          test "$PLACEHOLDERS" -gt 0
+          test "$AGAIN" = 'false'
+          grep -qF '[PyPI](./PyPI/README.md)' README.md
+          test "$(cat PyPI/README.md)" = "$(printf '## 1. Environment\n\n- Python 3.15.3\n- Docker 29\n')"
