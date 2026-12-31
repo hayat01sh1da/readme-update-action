@@ -1,6 +1,7 @@
 # README Update
 
 [![CI - Action](https://github.com/hayat01sh1da/readme-update-action/workflows/CI%20-%20Action/badge.svg)](https://github.com/hayat01sh1da/readme-update-action/actions/workflows/ci--action.yml)
+[![Daily README Update](https://github.com/hayat01sh1da/readme-update-action/workflows/Daily%20README%20Update/badge.svg)](https://github.com/hayat01sh1da/readme-update-action/actions?query=workflow%3A%22Daily%20README%20Update%22)
 
 Create the READMEs a repository is missing, and keep the facts in the existing ones current.  
 Everything is read from the repository itself; what it does not say becomes a visible `TODO`, and what people wrote stays.  
