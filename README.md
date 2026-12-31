@@ -5,7 +5,8 @@
 
 Create the READMEs a repository is missing, and keep the facts in the existing ones current.  
 Everything is read from the repository itself; what it does not say becomes a visible `TODO`, and what people wrote stays.  
-This action is a thin adapter over `spreen-readme`, published [on PyPI](https://pypi.org/project/spreen-readme/) and [on RubyGems](https://rubygems.org/gems/spreen-readme).
+This action is a thin adapter over `spreen-readme`, published [on PyPI](https://pypi.org/project/spreen-readme/), [on RubyGems](https://rubygems.org/gems/spreen-readme) and [on npm](https://www.npmjs.com/package/spreen-readme).  
+Its source code is in the repository [hayat01sh1da/spreen-readme](https://github.com/hayat01sh1da/spreen-readme).
 
 ## 1. Usage
 
@@ -27,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: hayat01sh1da/readme-update-action@v0.1.0
+      - uses: hayat01sh1da/readme-update-action@v1
         with:
           pull-request: 'true'
 ```
@@ -67,7 +68,7 @@ The [spreen-readme README](https://github.com/hayat01sh1da/spreen-readme#4-what-
 
 ## 5. Versioning
 
-- Pin the exact tag (`@v0.1.0`) or a commit SHA for now; a floating major (`@v1`) arrives with `v1.0.0`.
+- `@v1` receives fixes and new features automatically; breaking changes come with a new major version. For a fixed version, pin the exact tag (`@v1.0.0`) or a commit SHA.
 - Each action release pins an exact `spreen-readme` version, so existing tags keep their behaviour.
 
 ## 6. Development

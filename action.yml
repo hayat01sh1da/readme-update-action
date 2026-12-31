@@ -73,7 +73,7 @@ runs:
       shell: bash
       env:
         # Pinned so existing action tags keep their behaviour; bumped per action release.
-        SPREEN_README_VERSION: 0.1.0
+        SPREEN_README_VERSION: 1.0.0
         README_TEMPLATE: ${{ inputs.template }}
         README_DIRECTORY_TEMPLATE: ${{ inputs.directory-template }}
         README_ROOT_ONLY: ${{ inputs.root-only }}
