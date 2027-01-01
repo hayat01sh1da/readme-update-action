@@ -2,6 +2,7 @@
 
 [![CI - Action](https://github.com/hayat01sh1da/readme-update-action/workflows/CI%20-%20Action/badge.svg)](https://github.com/hayat01sh1da/readme-update-action/actions/workflows/ci--action.yml)
 [![Daily README Update](https://github.com/hayat01sh1da/readme-update-action/workflows/Daily%20README%20Update/badge.svg)](https://github.com/hayat01sh1da/readme-update-action/actions?query=workflow%3A%22Daily%20README%20Update%22)
+[![Release - Action](https://github.com/hayat01sh1da/readme-update-action/workflows/Release%20-%20Action/badge.svg)](https://github.com/hayat01sh1da/readme-update-action/actions?query=workflow%3A%22Release%20-%20Action%22)
 
 Create the READMEs a repository is missing, and keep the facts in the existing ones current.  
 Everything is read from the repository itself; what it does not say becomes a visible `TODO`, and what people wrote stays.  
@@ -73,7 +74,8 @@ The [spreen-readme README](https://github.com/hayat01sh1da/spreen-readme#4-what-
 
 ## 6. Development
 
-The command itself lives in [hayat01sh1da/spreen-readme](https://github.com/hayat01sh1da/spreen-readme) — file behaviour issues there, and action-specific issues here.
+The command itself lives in [hayat01sh1da/spreen-readme](https://github.com/hayat01sh1da/spreen-readme) — file behaviour issues there, and action-specific issues here.  
+Pushing a tag `vX.Y.Z` runs `Release - Action`, which publishes the GitHub Release from `CHANGELOG.md` and moves the floating major tag.
 
 ## 7. License
 
